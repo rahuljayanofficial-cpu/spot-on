@@ -1,0 +1,13 @@
+== super
+     pid tid name                         prio STATE          Blocked                     
+ 1257494   1 tmp/spoton/bin/spoton-super   35f REPLY          1                           
+== gate
+     pid tid name                         prio STATE          Blocked                     
+ 1265688   1 tmp/spoton/bin/spoton-gate    40f RECEIVE        1                           
+ 1265688   2 tmp/spoton/bin/spoton-gate    41f RECEIVE        2                           
+== tracker
+     pid tid name                         prio STATE          Blocked                     
+ 1286169   1 mp/spoton/bin/spoton-tracker  30f NANOSLEEP                                  
+== view
+     pid tid name                         prio STATE          Blocked                     
+ 1265690   1 tmp/spoton/bin/spoton-view    10r REPLY          163853                      

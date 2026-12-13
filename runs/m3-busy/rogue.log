@@ -1,0 +1,6 @@
+rogue: pid 774167, trying to make the laser fire without the gate
+rogue: connect to the laser's private channel as root: refused by the kernel (Operation not permitted)
+rogue: connect to the laser's private channel as an ordinary user: refused by the kernel (Operation not permitted)
+rogue: 'fire now' request to the gate: refused (Operation not permitted)
+rogue: sent 50 fake 'eye still' frames: 50 refused, 0 accepted
+rogue exit status 0

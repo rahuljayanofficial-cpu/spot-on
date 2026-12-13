@@ -2,7 +2,7 @@
 
 The shot gate of an eye-surgery laser, on QNX 8.0. **A simulation, not a medical device.**
 
-During laser eye surgery the eye makes small sudden jumps the patient cannot control, and a shot that lands a fraction of a millimetre off its spot removes the wrong tissue. Spot On is the one process allowed to trigger the (simulated) laser. It fires the next planned shot only if the newest eye position is under one 2 ms frame old, the shot would land within 0.1 mm of plan, and the eye is still. During a jump or a blink it holds, then fires the waiting shots once the eye settles. If the tracker stalls, freezes or crashes, nothing fires until fresh frames return. If the gate itself dies, a supervisor starts it again and it resumes at the first spot that has not fired, never firing one twice. Any other process that tries to fire the laser is refused.
+During laser eye surgery the eye makes small sudden jumps the patient cannot control, and a shot that lands a fraction of a millimetre off its spot removes the wrong tissue. Spot On is the one process allowed to trigger the (simulated) laser. It fires the next planned shot only if the newest eye position is under one 2 ms frame old, the shot would land within 0.1 mm of plan, and the eye is still. During a jump or a blink it holds from the first eye image that shows it, then fires the waiting shots once the eye settles (one limit of that: [the shot that fired on a closed eye](#the-shot-that-fired-on-a-closed-eye-runsm3-busy)). If the tracker stalls, freezes or crashes, nothing fires until fresh frames return. If the gate itself dies, a supervisor starts it again and it resumes at the first spot that has not fired, never firing one twice. Any other process that tries to fire the laser is refused.
 
 ![The view during a jump: HOLD, the shot would land off-spot](docs/view-jump.png)
 
@@ -58,7 +58,7 @@ It runs one counted run of 2000 shots under the supervisor and writes logs to `/
 - a rogue process, at about 3 s, tries to make the laser fire;
 - the gate crashes on purpose (SIGSEGV) right after shot 1200 fires, before it counts the shot; the supervisor starts it again.
 
-Then open the view: `http://<target>:8080/`. On QEMU, forward a host port to it, as we did with `-netdev user,id=n0,hostfwd=tcp::9110-:22,hostfwd=tcp::4110-:8080`, and open `http://127.0.0.1:4110/`. The page replays the recorded run 10 times slower: the eye where the tracker saw it, the planned spots, each shot landing, HOLD with its reason, and the gate down while it restarts. URL options: `slow=N`, `from=ms`, `at=ms` (show one moment, paused), `auto=0` (wait for the Replay button). The supervisor keeps the view up for 20 minutes after the run (`LINGER=seconds` to change).
+Then open the view: `http://<target>:8080/`. On QEMU, forward a host port to it, as we did with `-netdev user,id=n0,hostfwd=tcp::9110-:22,hostfwd=tcp::4110-:8080`, and open `http://127.0.0.1:4110/`. The page replays the recorded run 10 times slower: the eye where the tracker saw it, the planned spots, each shot landing, HOLD with its reason, and the gate down while it restarts. URL options: `slow=N`, `from=ms`, `at=ms` (show one moment, paused), `auto=0` (wait for the Replay button), `film=1` (the layout used for the video: the event log moves up, clear of captions). The supervisor keeps the view up for 20 minutes after the run (`LINGER=seconds` to change).
 
 ## Results: the counted fault run (milestone 2)
 
@@ -107,6 +107,29 @@ On QEMU with plain emulation the tracker misses some 2 ms slots (the restarted t
 |---|---|
 | ![Blink: HOLD](docs/view-blink.png) | ![Gate down after its crash](docs/view-gatedown.png) |
 | ![Firing](docs/view-fire.png) | ![Done: 2000 of 2000 on target](docs/view-done.png) |
+
+## Two more runs (milestone 3), one of them in the video
+
+The same `scripts/m2.sh`, unchanged, run twice more on the same QEMU target. During the first (`runs/m3-busy/`), another video job was running on the same laptop; the second (`runs/m3-film/`) is the run the video replays.
+
+| | `runs/m3-film` (in the video) | `runs/m3-busy` |
+|---|---|---|
+| Shots fired | 2000 of 2000 | 2000 of 2000 |
+| On target (within 0.1 mm, eye open) | 2000 | **1999** |
+| Fired on an eye position 2 ms old or older | 0 | 0 |
+| Fired while the eye was closed | 0 | **1** |
+| Held, then fired once the eye settled | 1006 | 1332 |
+| Hold episodes | 39 | 41 |
+| Gate restarts, tracker restarts | 1, 1 | 1, 1 |
+| Rogue: "fire now" requests refused, fake positions refused | 1, 50 of 50 | 1, 50 of 50 |
+
+Most of the extra holds against milestone 2 (23 episodes) are "tracker silent": the tracker missed more of its 2 ms slots (the restarted tracker skipped 570 and 586 late slots, against 440 at milestone 2; `tracker.log`), and the gate held each time until fresh, still positions came back.
+
+### The shot that fired on a closed eye (`runs/m3-busy`)
+
+Shot 237 was aimed with a tracker image taken at 999.996 ms of the scenario, 4 µs before the simulated blink began at 1000.000 ms. That image showed the pupil, so the gate fired, 0.27 ms after the image (fresh by the 2 ms rule) and 0.26 ms into the blink (`run.world`, `run.shots.csv`). In this simulation a blink hides the pupil at once, so no image taken before it can show it: the gate decides on its newest image, and whatever happens after that image is unseen until the next one. The 2 ms limit bounds that window; it cannot close it.
+
+The milestone 2 run had no such shot because of where its images fell: the last shot before its blink was aimed with an image taken 1.49 ms before the blink began (`runs/m2`, shot 240). What would close the gap is a tracker that reports the eyelid starting to move, with the gate holding on it; a real eyelid takes far longer than a quarter of a millisecond to cover the pupil. That is not built.
 
 ## Milestone 1 runs
 

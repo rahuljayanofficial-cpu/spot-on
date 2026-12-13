@@ -1,0 +1,11 @@
+      5.9 ms  supervisor: pid 761878, priority 35; restarts any child that dies, at most 5 times each
+     20.6 ms  supervisor: started the gate, pid 770072
+    341.1 ms  supervisor: started the tracker, pid 770073
+    359.6 ms  supervisor: started the view, pid 770074
+   5639.5 ms  supervisor: the tracker was ended by signal 11 (SIGSEGV); starting it again in 200 ms (restart 1)
+   5858.0 ms  supervisor: started the tracker, pid 790553
+   7188.8 ms  supervisor: the gate was ended by signal 11 (SIGSEGV); starting it again in 200 ms (restart 1)
+   7403.8 ms  supervisor: started the gate, pid 868376
+  10060.1 ms  supervisor: the gate exited with status 0: the pattern is complete
+  10065.3 ms  supervisor: stopped the tracker
+  10067.4 ms  supervisor: keeping the view up for 3600 s so the run can be replayed

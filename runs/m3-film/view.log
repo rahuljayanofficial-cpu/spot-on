@@ -1,0 +1,1 @@
+view: pid 1265690 uid 502, port 8080, priority 10 (below the tracker and the gate); reads the gate's record, never writes it

@@ -1,0 +1,13 @@
+tracker: pid 770073 uid 501, 500 frames a second, noise 4.0 um; set to crash on purpose
+tracker: sending to the gate, pid 770072
+tracker: 2000 ms into the scenario: stalling, sending nothing (injected fault)
+tracker: 2151 ms into the scenario: back to fresh frames (injected fault)
+tracker: 2501 ms into the scenario: frozen, resending one old frame (injected fault)
+tracker: 2602 ms into the scenario: back to fresh frames (injected fault)
+tracker: crashing now, 3502 ms into the scenario (injected fault)
+tracker: pid 790553 uid 501, 500 frames a second, noise 4.0 um
+tracker: sending to the gate, pid 770072
+tracker: lost the gate (No such process); looking for it again
+tracker: sending to the gate, pid 868376
+tracker: lost the gate (No such process); looking for it again
+tracker: sent 1429 frames, 83 not sent (stalled or no gate), skipped 586 late slots, 0 refused

@@ -34,6 +34,7 @@ h1{margin:0;font-size:44px;line-height:1.1}
 #log{background:var(--panel);border-radius:16px;padding:12px 24px;font:20px/1.45 Consolas,monospace;white-space:pre;color:#cdd6de;height:186px;overflow:hidden}
 #play{font:600 22px "Segoe UI",sans-serif;background:#2a3440;color:#fff;border:0;border-radius:10px;padding:10px 22px;cursor:pointer}
 #clock{color:var(--dim);font-size:20px}
+body.film #log{order:3}body.film .row{order:4}body.film #barBox{order:5}
 .dot{fill:#ffffff;fill-opacity:.17}
 .dot.fired{fill:var(--amber);fill-opacity:1}
 .dot.flash{fill:#fff;fill-opacity:1}
@@ -83,6 +84,7 @@ h1{margin:0;font-size:44px;line-height:1.1}
 const Q = new URLSearchParams(location.search);
 const SLOW = +(Q.get('slow') || 10), AT = Q.has('at') ? +Q.get('at') : null;
 const FROM = Q.has('from') ? +Q.get('from') : -150;
+if (Q.get('film') === '1') document.body.classList.add('film');   // captions cover the bottom: key numbers stay above
 const K = {GATE_START:1, GATE_DOWN:2, SELFTEST:3, START:4, HOLD:5, REASON:6, RESUME:7, DONE:8,
            REF_FRAME:9, REF_FIRE:10, DISCONNECT:11, CRASH:12};      // spoton.h, E_*
 const COLOR = {1:'#ef4444', 2:'#ef4444', 3:'#a78bfa', 4:'#fb923c', 5:'#fb923c', 6:'#eab308', down:'#6b7280'};
@@ -119,7 +121,7 @@ function init(d) {
 }
 
 function loop(now) {
-  if (playing) { t += (now - last) / SLOW; if (t >= tEnd) { t = tEnd; playing = false; } }
+  if (playing) { t += Math.min(Math.max(now - last, 0), 100) / SLOW; if (t >= tEnd) { t = tEnd; playing = false; } }
   last = now; render(); requestAnimationFrame(loop);
 }
 
