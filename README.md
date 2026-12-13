@@ -101,7 +101,7 @@ Priorities read back with `pidin` during the run (`runs/m2/pidin.log`):
  2052122   1 tmp/spoton/bin/spoton-view    10r REPLY          163853
 ```
 
-On QEMU with plain emulation the tracker misses some 2 ms slots (the restarted tracker skipped 440 slots and sent 1592 frames). Each gap of 4 ms or more holds the gate until 10 fresh still frames arrive, which is most of the `tracker silent` and `eye settling` counts above. These are counts from our own programs, not timings of QNX.
+On QEMU with plain emulation the tracker misses some 2 ms slots (the restarted tracker skipped 440 slots and sent 1592 frames). A gap of 4 ms or more holds the gate until 10 fresh still frames arrive. Of the 23 hold episodes (621 held periods in all), 16 were such gaps at no injected fault, 10 or 11 periods each (164 periods, mostly `eye settling`). The injected stall, freeze and tracker crash account for 319 periods (most of `tracker silent` and `stale eye position`), the two jumps and the blink for 122, and the gate's restart for 16. These are counts from our own programs, not timings of QNX.
 
 | The view | |
 |---|---|
