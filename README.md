@@ -144,7 +144,15 @@ Three shorter runs, made with the code at commit `7a7da7c` (`scripts/m1.sh`, log
 - `src/tracker.c`, `main()` and `connect_gate()`: `setuid(TRACKER_UID)`, `ConnectAttach()`, `MsgSend()` of each frame, finding a restarted gate.
 - `src/view.c`: read-only `mmap()` of the record, the HTTP server, `setuid(VIEW_UID)`, priority 10.
 - `src/rogue.c`: the refused attempts.
-- `runs/m2/`: output from QNX 8.0.0 x86_64 on QEMU (`uname.log`), including `pidin` (`pidin.log`), the gate, supervisor, tracker, view and rogue logs, the shot records (`run.shots.csv`), the score and the record served to the view (`timeline.json`).
+- `runs/m2/`: output from QNX 8.0.0 x86_64 on QEMU (`uname.log`), including `pidin` (`pidin.log`), the gate, supervisor, tracker, view and rogue logs, the shot records (`run.shots.csv`), the score and the record served to the view (`timeline.json`). `runs/m3-film/` and `runs/m3-busy/` hold the same files for the two milestone 3 runs.
+- The demo video (1:51) replays `runs/m3-film` in the view served by `spoton-view` on the QNX target:
+  - 0:11, the Replay click; firing begins at 0:12 and the pattern fills in.
+  - 0:39, the eye jumps: HOLD "eye moving", then "would land off-spot"; 0:46, the waiting shots fire.
+  - 0:49, a blink: HOLD "blink: pupil not seen"; 0:55, firing resumes.
+  - 0:57, the rogue program's "fire now" request and its fake eye positions refused, by sender pid and uid.
+  - 1:05, the tracker crashes: HOLD "tracker silent"; 1:08, "kernel: tracker connection closed" (`_PULSE_CODE_DISCONNECT`); 1:14, firing resumes after the restarted tracker's positions settle.
+  - 1:17, the gate crashes on purpose: DOWN; 1:22, restarted by the supervisor, it resumes at shot 1201, and the laser refuses a 6 ms old aim and a second firing of shot 1200.
+  - 1:33, lines copied from this run's logs: the kernel refusing the rogue's connection to the laser's private channel (`EPERM`), the gate naming the sender of each refused message, `pidin` priorities, and `uname -a`.
 
 ## Licence
 

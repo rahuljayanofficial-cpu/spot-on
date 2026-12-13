@@ -131,7 +131,7 @@ function drawBar() {
   const bar = $('bar'), marks = $('marks'); let cur = null, from = 0, row = 0;
   const seg = (a0, b, col) => { if (b <= a0) return; const el = document.createElement('i');
     el.style.left = xOf(a0); el.style.width = ((b - a0) / (tEnd - FROM) * 100) + '%'; el.style.background = col; bar.insertBefore(el, $('head')); };
-  const mark = (v, text) => { const s = document.createElement('span'); s.style.left = xOf(v);
+  const mark = (v, text) => { if (v < FROM || v > tEnd) return; const s = document.createElement('span'); s.style.left = xOf(v);
     s.style.top = (row++ % 2 ? 22 : 0) + 'px'; s.textContent = '▲ ' + text; marks.appendChild(s); };
   for (const [tt, k, r, s, a] of EV) {
     if (cur !== null && [K.REASON, K.RESUME, K.DONE, K.GATE_DOWN, K.GATE_START, K.HOLD].includes(k)) { seg(from, tt, cur); cur = null; }
