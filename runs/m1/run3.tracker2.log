@@ -1,0 +1,3 @@
+tracker: pid 1044503 uid 501, 500 frames a second to gate pid 1007638, noise 4.0 um
+tracker: gate gone (No such process); stopping
+tracker: sent 424 frames, skipped 125 late slots, 0 refused

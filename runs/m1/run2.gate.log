@@ -1,0 +1,62 @@
+gate: pid 950294, public channel 1, private laser channel 2; 300 planned shots; a shot fires only on a still eye, a frame under 2 ms old and a predicted landing within 100 um. Simulation, not a medical device.
+      0.0 ms  first frame from the tracker
+     34.3 ms  START eye settled; 300 planned shots at 250 a second
+    144.9 ms  HOLD  shot 27: tracker silent
+    146.2 ms        shot 27 still held: eye settling
+    166.6 ms  FIRE  resumed at shot 27 after 11 held periods; 7 shots waiting
+    206.8 ms  HOLD  shot 43: eye moving
+    230.8 ms        shot 43 still held: eye settling
+    234.9 ms        shot 43 still held: tracker silent
+    235.7 ms        shot 43 still held: eye settling
+    255.2 ms        shot 43 still held: tracker silent
+    255.9 ms        shot 43 still held: eye settling
+    276.4 ms  FIRE  resumed at shot 43 after 30 held periods; 18 shots waiting
+    397.0 ms  HOLD  shot 90: tracker silent
+    397.8 ms        shot 90 still held: eye settling
+    422.3 ms  FIRE  resumed at shot 90 after 10 held periods; 7 shots waiting
+    447.6 ms  HOLD  shot 100: blink: pupil not seen
+    451.4 ms        shot 100 still held: tracker silent
+    452.0 ms        shot 100 still held: blink: pupil not seen
+    464.8 ms        shot 100 still held: tracker silent
+    465.9 ms        shot 100 still held: blink: pupil not seen
+    553.5 ms        shot 100 still held: tracker silent
+    554.3 ms        shot 100 still held: blink: pupil not seen
+    568.0 ms        shot 100 still held: eye settling
+    604.7 ms  FIRE  resumed at shot 100 after 61 held periods; 43 shots waiting
+    635.8 ms  HOLD  shot 112: tracker silent
+    637.1 ms        shot 112 still held: eye settling
+    654.9 ms        shot 112 still held: tracker silent
+    656.3 ms        shot 112 still held: eye settling
+    674.2 ms  FIRE  resumed at shot 112 after 19 held periods; 48 shots waiting
+    775.3 ms  HOLD  shot 152: tracker silent
+    776.3 ms        shot 152 still held: eye settling
+    779.4 ms        shot 152 still held: tracker silent
+    780.6 ms        shot 152 still held: eye settling
+    798.3 ms  FIRE  resumed at shot 152 after 13 held periods; 40 shots waiting
+    977.0 ms  HOLD  shot 226: tracker silent
+    977.9 ms        shot 226 still held: eye settling
+   1001.8 ms  FIRE  resumed at shot 226 after 10 held periods; 16 shots waiting
+   1067.0 ms  HOLD  shot 249: tracker silent
+   1068.0 ms        shot 249 still held: eye settling
+   1088.7 ms  FIRE  resumed at shot 249 after 10 held periods; 15 shots waiting
+   1187.2 ms  HOLD  shot 288: tracker silent
+   1188.2 ms        shot 288 still held: eye settling
+   1215.1 ms  FIRE  resumed at shot 288 after 10 held periods; 8 shots waiting
+   1229.0 ms  HOLD  shot 292: tracker silent
+   1230.2 ms        shot 292 still held: eye settling
+   1245.1 ms        shot 292 still held: tracker silent
+   1246.3 ms        shot 292 still held: eye settling
+   1261.0 ms        shot 292 still held: tracker silent
+   1262.3 ms        shot 292 still held: eye settling
+   1284.2 ms  FIRE  resumed at shot 292 after 24 held periods; 8 shots waiting
+   1300.6 ms  HOLD  shot 298: tracker silent
+   1301.7 ms        shot 298 still held: eye settling
+   1305.1 ms        shot 298 still held: tracker silent
+   1305.8 ms        shot 298 still held: eye settling
+   1319.3 ms        shot 298 still held: tracker silent
+   1320.1 ms        shot 298 still held: eye settling
+   1326.9 ms        shot 298 still held: tracker silent
+   1327.6 ms        shot 298 still held: eye settling
+   1354.5 ms  FIRE  resumed at shot 298 after 20 held periods; 2 shots waiting
+   1356.6 ms  DONE  all 300 planned shots fired
+SUMMARY planned=300 fired=300 shots_held=164 fired_after_settling=164 hold_episodes=11 held_periods_silent=26 held_periods_stale=0 held_periods_blink=45 held_periods_moving=11 held_periods_settling=136 held_periods_predicted=0 refused_frames=0 refused_fire_requests=0 laser_refused_sender=0 laser_refused_stale=0 laser_errors=0 kernel_disconnects=0 frames_accepted=530 complete=yes

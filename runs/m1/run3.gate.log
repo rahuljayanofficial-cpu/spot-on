@@ -1,0 +1,88 @@
+gate: pid 1007638, public channel 1, private laser channel 2; 300 planned shots; a shot fires only on a still eye, a frame under 2 ms old and a predicted landing within 100 um. Simulation, not a medical device.
+      0.0 ms  first frame from the tracker
+     37.2 ms  START eye settled; 300 planned shots at 250 a second
+     76.9 ms  HOLD  shot 9: tracker silent
+     78.1 ms        shot 9 still held: eye settling
+    100.0 ms  FIRE  resumed at shot 9 after 11 held periods; 7 shots waiting
+    130.1 ms  HOLD  shot 19: tracker silent
+    130.8 ms        shot 19 still held: eye settling
+    153.5 ms  FIRE  resumed at shot 19 after 10 held periods; 11 shots waiting
+    214.3 ms  HOLD  shot 42: tracker silent
+    216.1 ms        shot 42 still held: eye settling
+    235.7 ms  FIRE  resumed at shot 42 after 11 held periods; 8 shots waiting
+    299.7 ms  HOLD  shot 65: tracker silent
+    477.2 ms  KERNEL a sender's connection closed (its process exited or crashed)
+    530.1 ms  REFUSED fire request from pid 1028119 uid 666: only the gate decides when the laser fires
+    532.4 ms  REFUSED eye frame #1 from pid 1028119 uid 666: not the tracker (sender from the kernel)
+    536.6 ms  REFUSED eye frame #2 from pid 1028119 uid 666: not the tracker (sender from the kernel)
+    541.2 ms  REFUSED eye frame #3 from pid 1028119 uid 666: not the tracker (sender from the kernel)
+    728.4 ms  KERNEL a sender's connection closed (its process exited or crashed)
+   1810.4 ms        shot 65 still held: eye settling
+   1831.9 ms  FIRE  resumed at shot 65 after 701 held periods; 235 shots waiting
+   1893.5 ms  HOLD  shot 92: tracker silent
+   1894.5 ms        shot 92 still held: eye settling
+   1906.2 ms        shot 92 still held: tracker silent
+   1907.0 ms        shot 92 still held: eye settling
+   1927.8 ms  FIRE  resumed at shot 92 after 15 held periods; 208 shots waiting
+   2082.4 ms  HOLD  shot 160: tracker silent
+   2083.3 ms        shot 160 still held: eye settling
+   2103.9 ms  FIRE  resumed at shot 160 after 10 held periods; 140 shots waiting
+   2116.5 ms  HOLD  shot 164: tracker silent
+   2117.4 ms        shot 164 still held: eye settling
+   2141.6 ms  FIRE  resumed at shot 164 after 10 held periods; 136 shots waiting
+   2286.7 ms  HOLD  shot 226: tracker silent
+   2287.5 ms        shot 226 still held: eye settling
+   2291.0 ms        shot 226 still held: tracker silent
+   2291.7 ms        shot 226 still held: eye settling
+   2315.4 ms  FIRE  resumed at shot 226 after 12 held periods; 74 shots waiting
+   2352.6 ms  HOLD  shot 242: tracker silent
+   2353.8 ms        shot 242 still held: eye settling
+   2364.0 ms        shot 242 still held: tracker silent
+   2365.0 ms        shot 242 still held: eye settling
+   2387.9 ms  FIRE  resumed at shot 242 after 13 held periods; 58 shots waiting
+   2406.8 ms  HOLD  shot 249: tracker silent
+   2407.6 ms        shot 249 still held: eye settling
+   2433.0 ms  FIRE  resumed at shot 249 after 10 held periods; 51 shots waiting
+   2452.9 ms  HOLD  shot 255: tracker silent
+   2453.6 ms        shot 255 still held: eye settling
+   2480.8 ms        shot 255 still held: tracker silent
+   2481.8 ms        shot 255 still held: eye settling
+   2500.8 ms        shot 255 still held: tracker silent
+   2502.0 ms        shot 255 still held: eye settling
+   2525.5 ms  FIRE  resumed at shot 255 after 30 held periods; 45 shots waiting
+   2547.2 ms  HOLD  shot 263: tracker silent
+   2548.4 ms        shot 263 still held: eye settling
+   2558.3 ms        shot 263 still held: tracker silent
+   2559.2 ms        shot 263 still held: eye settling
+   2581.6 ms  FIRE  resumed at shot 263 after 14 held periods; 37 shots waiting
+   2614.2 ms  HOLD  shot 275: tracker silent
+   2615.1 ms        shot 275 still held: eye settling
+   2638.5 ms  FIRE  resumed at shot 275 after 10 held periods; 25 shots waiting
+   2642.5 ms  HOLD  shot 276: tracker silent
+   2643.2 ms        shot 276 still held: eye settling
+   2668.4 ms        shot 276 still held: tracker silent
+   2669.2 ms        shot 276 still held: eye settling
+   2684.3 ms        shot 276 still held: tracker silent
+   2684.9 ms        shot 276 still held: eye settling
+   2705.8 ms  FIRE  resumed at shot 276 after 26 held periods; 24 shots waiting
+   2716.1 ms  HOLD  shot 280: tracker silent
+   2716.8 ms        shot 280 still held: eye settling
+   2720.2 ms        shot 280 still held: tracker silent
+   2721.2 ms        shot 280 still held: eye settling
+   2724.3 ms        shot 280 still held: tracker silent
+   2725.2 ms        shot 280 still held: eye settling
+   2748.3 ms        shot 280 still held: tracker silent
+   2749.2 ms        shot 280 still held: eye settling
+   2770.1 ms  FIRE  resumed at shot 280 after 24 held periods; 20 shots waiting
+   2791.0 ms  HOLD  shot 288: tracker silent
+   2791.7 ms        shot 288 still held: eye settling
+   2806.2 ms        shot 288 still held: tracker silent
+   2807.3 ms        shot 288 still held: eye settling
+   2829.7 ms  FIRE  resumed at shot 288 after 16 held periods; 12 shots waiting
+   2842.8 ms  HOLD  shot 293: tracker silent
+   2843.9 ms        shot 293 still held: eye settling
+   2864.7 ms        shot 293 still held: tracker silent
+   2865.6 ms        shot 293 still held: eye settling
+   2889.4 ms  FIRE  resumed at shot 293 after 18 held periods; 7 shots waiting
+   2906.3 ms  DONE  all 300 planned shots fired
+SUMMARY planned=300 fired=300 shots_held=260 fired_after_settling=260 hold_episodes=17 held_periods_silent=725 held_periods_stale=0 held_periods_blink=0 held_periods_moving=0 held_periods_settling=216 held_periods_predicted=0 refused_frames=50 refused_fire_requests=1 laser_refused_sender=0 laser_refused_stale=0 laser_errors=0 kernel_disconnects=2 frames_accepted=539 complete=yes

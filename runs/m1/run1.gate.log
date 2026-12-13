@@ -1,0 +1,10 @@
+gate: pid 892950, public channel 1, private laser channel 2; 100 planned shots; a shot fires only on a still eye, a frame under 2 ms old and a predicted landing within 100 um. Simulation, not a medical device.
+      0.0 ms  first frame from the tracker
+     38.3 ms  START eye settled; 100 planned shots at 250 a second
+    158.3 ms  HOLD  shot 30: tracker silent
+    159.6 ms        shot 30 still held: eye settling
+    162.5 ms        shot 30 still held: tracker silent
+    163.2 ms        shot 30 still held: eye settling
+    184.9 ms  FIRE  resumed at shot 30 after 12 held periods; 7 shots waiting
+    438.1 ms  DONE  all 100 planned shots fired
+SUMMARY planned=100 fired=100 shots_held=7 fired_after_settling=7 hold_episodes=1 held_periods_silent=2 held_periods_stale=0 held_periods_blink=0 held_periods_moving=0 held_periods_settling=10 held_periods_predicted=0 refused_frames=0 refused_fire_requests=0 laser_refused_sender=0 laser_refused_stale=0 laser_errors=0 kernel_disconnects=0 frames_accepted=187 complete=yes
