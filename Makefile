@@ -7,7 +7,8 @@ CFLAGS  = -V$(VARIANT) -O2 -Wall -std=gnu11
 LDLIBS  = -lm
 OUT     = build
 
-PROGS = $(OUT)/spoton-gate $(OUT)/spoton-tracker $(OUT)/spoton-world $(OUT)/spoton-score $(OUT)/spoton-rogue
+PROGS = $(OUT)/spoton-gate $(OUT)/spoton-tracker $(OUT)/spoton-world $(OUT)/spoton-score $(OUT)/spoton-rogue \
+        $(OUT)/spoton-super $(OUT)/spoton-view
 
 all: $(PROGS)
 
@@ -25,6 +26,12 @@ $(OUT)/spoton-score: src/score.c src/eye.c src/eye.h src/spoton.h
 
 $(OUT)/spoton-rogue: src/rogue.c src/spoton.h
 	$(CC) $(CFLAGS) -o $@ src/rogue.c $(LDLIBS)
+
+$(OUT)/spoton-super: src/super.c src/spoton.h
+	$(CC) $(CFLAGS) -o $@ src/super.c $(LDLIBS)
+
+$(OUT)/spoton-view: src/view.c src/spoton.h
+	$(CC) $(CFLAGS) -o $@ src/view.c $(LDLIBS) -lsocket
 
 clean:
 	-rm -f $(PROGS)

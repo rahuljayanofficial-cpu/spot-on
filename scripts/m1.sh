@@ -16,7 +16,7 @@ sleep 1
 $B/spoton-tracker -w $D/world > $L/run1.tracker.log 2>&1 &
 T=$!
 wait $G
-wait $T
+kill $T; wait $T
 $B/spoton-score $L/run1.world $L/run1.shots.csv 100 > $L/run1.score.log
 cat $L/run1.score.log
 
@@ -29,7 +29,7 @@ sleep 1
 $B/spoton-tracker -w $D/world > $L/run2.tracker.log 2>&1 &
 T=$!
 wait $G
-wait $T
+kill $T; wait $T
 $B/spoton-score $L/run2.world $L/run2.shots.csv 300 > $L/run2.score.log
 cat $L/run2.score.log
 
@@ -49,7 +49,7 @@ sleep 1
 $B/spoton-tracker -w $D/world > $L/run3.tracker2.log 2>&1 &
 T=$!
 wait $G
-wait $T
+kill $T; wait $T
 $B/spoton-score $L/run3.world $L/run3.shots.csv 300 > $L/run3.score.log
 cat $L/run3.score.log
 echo "== done"

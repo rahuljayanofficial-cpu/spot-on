@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Spot On: shot gate view</title>
+<!-- Served by spoton-view on QNX 8.0. Replays the gate's record of a run.
+     URL options: slow=N (replay N times slower, default 10), from=ms (start time),
+     at=ms (show that moment and stay paused), auto=0 (wait for the Replay button).
+     Simulation, not a medical device. -->
+<style>
+:root{--bg:#0e1216;--panel:#161c22;--text:#e9eef2;--dim:#93a1ad;--amber:#ffb224}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:24px "Segoe UI",system-ui,sans-serif;overflow:hidden}
+#app{display:flex;gap:56px;padding:112px 72px 0 72px}
+#eye{width:760px;height:760px;border-radius:28px;flex:none;background:#c99f84}
+#side{flex:1;display:flex;flex-direction:column;gap:16px;min-width:0}
+h1{margin:0;font-size:44px;line-height:1.1}
+#sub{color:var(--dim);font-size:24px}
+#stateRow,.row{display:flex;align-items:center;gap:24px}
+#state{font-size:66px;font-weight:800;padding:8px 30px;border-radius:16px;min-width:330px;text-align:center}
+.FIRING{background:#11402a;color:#7ef0a9}.HOLD{background:#4d1518;color:#ffa2a5}
+.DOWN{background:#30343b;color:#d4d9df}.READY{background:#30343b;color:#d4d9df}.DONE{background:#12324f;color:#9fd0ff}
+#why{font-size:30px;font-weight:600}
+#counts{display:grid;grid-template-columns:1fr auto;gap:4px 28px;background:var(--panel);padding:14px 26px;border-radius:16px}
+#counts span{color:#c3ccd4}#counts b{text-align:right;font-size:28px}
+#barBox{background:var(--panel);border-radius:16px;padding:14px 20px 10px}
+#bar{position:relative;height:40px;background:#0b0f13;border-radius:8px;overflow:hidden;cursor:pointer}
+#bar i{position:absolute;top:0;bottom:0}
+#head{position:absolute;top:-4px;bottom:-4px;width:4px;background:#fff;border-radius:2px}
+#marks{position:relative;height:46px;font-size:18px;color:#d4d9df}
+#marks span{position:absolute;white-space:nowrap;transform:translateX(-50%)}
+#legend{font-size:18px;color:var(--dim);display:flex;gap:18px;flex-wrap:wrap}
+#legend em{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+#log{background:var(--panel);border-radius:16px;padding:12px 24px;font:20px/1.45 Consolas,monospace;white-space:pre;color:#cdd6de;height:186px;overflow:hidden}
+#play{font:600 22px "Segoe UI",sans-serif;background:#2a3440;color:#fff;border:0;border-radius:10px;padding:10px 22px;cursor:pointer}
+#clock{color:var(--dim);font-size:20px}
+.dot{fill:#ffffff;fill-opacity:.17}
+.dot.fired{fill:var(--amber);fill-opacity:1}
+.dot.flash{fill:#fff;fill-opacity:1}
+</style>
+</head>
+<body>
+<div id="app">
+<svg id="eye" viewBox="-4600 -4600 9200 9200">
+  <defs>
+    <radialGradient id="iris"><stop offset="0" stop-color="#7fa3b6"/><stop offset=".6" stop-color="#456c80"/><stop offset="1" stop-color="#1c3443"/></radialGradient>
+  </defs>
+  <g id="eyeg">
+    <ellipse rx="9200" ry="5400" fill="#f2ede6"/>
+    <circle r="5500" fill="url(#iris)"/>
+    <circle r="3350" fill="#07090b"/>
+    <ellipse cx="-2700" cy="-2500" rx="330" ry="230" fill="#fff" opacity=".5"/>
+    <g id="dots"></g>
+    <circle id="ring" r="130" fill="none" stroke="#fff" stroke-width="26"/>
+  </g>
+  <g id="lid" opacity="0">
+    <rect x="-4600" y="-4600" width="9200" height="9200" fill="#c99f84"/>
+    <path d="M-4600 150 Q0 900 4600 150" stroke="#4a3326" stroke-width="110" fill="none"/>
+  </g>
+  <rect id="down" x="-4600" y="-4600" width="9200" height="9200" fill="#0e1216" opacity="0"/>
+</svg>
+<div id="side">
+  <div><h1>Spot On</h1><div id="sub">Shot gate of an eye-surgery laser, running on QNX 8.0 · simulation, not a medical device</div></div>
+  <div id="stateRow"><div id="state" class="READY">READY</div><div id="why">Loading the record…</div></div>
+  <div id="counts">
+    <span>Planned shots</span><b id="cPlan">-</b>
+    <span>Fired</span><b id="cFired">0</b>
+    <span>Held, then fired once the eye settled</span><b id="cHeld">0</b>
+    <span>Fired on an eye position 2 ms old or older</span><b id="cStale">0</b>
+    <span>Refused: "fire now" requests · fake eye positions</span><b id="cRef">0 · 0</b>
+    <span>Gate starts (restarted by the supervisor)</span><b id="cStarts">-</b>
+  </div>
+  <div id="barBox">
+    <div id="bar"><div id="head"></div></div>
+    <div id="marks"></div>
+    <div id="legend"></div>
+  </div>
+  <div class="row"><button id="play">Replay</button><span id="clock"></span></div>
+  <div id="log"></div>
+</div>
+</div>
+<script>
+const Q = new URLSearchParams(location.search);
+const SLOW = +(Q.get('slow') || 10), AT = Q.has('at') ? +Q.get('at') : null;
+const FROM = Q.has('from') ? +Q.get('from') : -150;
+const K = {GATE_START:1, GATE_DOWN:2, SELFTEST:3, START:4, HOLD:5, REASON:6, RESUME:7, DONE:8,
+           REF_FRAME:9, REF_FIRE:10, DISCONNECT:11, CRASH:12};      // spoton.h, E_*
+const COLOR = {1:'#ef4444', 2:'#ef4444', 3:'#a78bfa', 4:'#fb923c', 5:'#fb923c', 6:'#eab308', down:'#6b7280'};
+const $ = id => document.getElementById(id);
+let D, N, FT = [], FX = [], FY = [], FV = [], EV = [], ET = [], dots = [], shown = 0, flashI = -1;
+let t = FROM, tEnd = 0, playing = false, last = 0, onTarget = null;
+
+function upto(a, x) { let lo = 0, hi = a.length; while (lo < hi) { const m = (lo + hi) >> 1; if (a[m] <= x) lo = m + 1; else hi = m; } return lo; }
+const sec = v => (v / 1000).toFixed(2) + ' s';
+
+fetch('/timeline').then(r => r.json()).then(init).catch(e => { $('why').textContent = 'No record: ' + e; });
+
+function init(d) {
+  if (!d.ready) { $('why').textContent = 'Waiting for the gate…'; setTimeout(() => location.reload(), 1000); return; }
+  D = d; N = d.n;
+  for (let i = 0; i < d.frames.length; i += 5) { FT.push(d.frames[i]); FX.push(d.frames[i+1]); FY.push(d.frames[i+2]); FV.push(d.frames[i+3]); }
+  EV = d.events.slice().sort((a, b) => a[0] - b[0]); ET = EV.map(e => e[0]);
+  tEnd = Math.max(FT.length ? FT[FT.length-1] : 0, EV.length ? ET[ET.length-1] : 0, ...d.fire) + 300;
+  const m = /on_target=(\d+)/.exec(d.score || ''); if (m) onTarget = +m[1];
+  const g = $('dots'), ns = 'http://www.w3.org/2000/svg';
+  for (let i = 0; i < N; i++) {
+    const c = document.createElementNS(ns, 'circle');
+    c.setAttribute('cx', d.plan[2*i]); c.setAttribute('cy', d.plan[2*i+1]); c.setAttribute('r', 50);
+    c.setAttribute('class', 'dot'); g.appendChild(c); dots.push(c);
+  }
+  $('cPlan').textContent = N;
+  drawBar();
+  $('play').onclick = () => { if (!playing && t >= tEnd) t = FROM; playing = !playing; last = performance.now(); };
+  $('bar').onclick = e => { const r = $('bar').getBoundingClientRect(); t = FROM + (e.clientX - r.left) / r.width * (tEnd - FROM); };
+  addEventListener('keydown', e => { if (e.key === ' ') $('play').onclick(); });
+  if (AT === null && Q.get('auto') !== '0') { t = FROM; playing = true; }
+  if (AT !== null) t = AT;
+  last = performance.now(); requestAnimationFrame(loop);
+}
+
+function loop(now) {
+  if (playing) { t += (now - last) / SLOW; if (t >= tEnd) { t = tEnd; playing = false; } }
+  last = now; render(); requestAnimationFrame(loop);
+}
+
+const xOf = v => ((v - FROM) / (tEnd - FROM) * 100) + '%';
+
+function drawBar() {
+  const bar = $('bar'), marks = $('marks'); let cur = null, from = 0, row = 0;
+  const seg = (a0, b, col) => { if (b <= a0) return; const el = document.createElement('i');
+    el.style.left = xOf(a0); el.style.width = ((b - a0) / (tEnd - FROM) * 100) + '%'; el.style.background = col; bar.insertBefore(el, $('head')); };
+  const mark = (v, text) => { const s = document.createElement('span'); s.style.left = xOf(v);
+    s.style.top = (row++ % 2 ? 22 : 0) + 'px'; s.textContent = '▲ ' + text; marks.appendChild(s); };
+  for (const [tt, k, r, s, a] of EV) {
+    if (cur !== null && [K.REASON, K.RESUME, K.DONE, K.GATE_DOWN, K.GATE_START, K.HOLD].includes(k)) { seg(from, tt, cur); cur = null; }
+    if (k === K.HOLD || k === K.REASON) { cur = COLOR[r]; from = tt; }
+    if (k === K.GATE_DOWN) { cur = COLOR.down; from = tt; }
+    if (k === K.REF_FIRE) mark(tt, 'rogue process');
+    if (k === K.DISCONNECT && a) mark(tt, 'tracker crash');
+    if (k === K.CRASH) mark(tt, 'gate crash');
+  }
+  const L = [['tracker silent or stale', COLOR[1]], ['blink', COLOR[3]], ['eye moving / would land off-spot', COLOR[5]], ['eye settling', COLOR[6]], ['gate down', COLOR.down]];
+  $('legend').innerHTML = '<span>Held:</span>' + L.map(([s, c]) => `<span><em style="background:${c}"></em>${s}</span>`).join('');
+}
+
+function text(e, n) {
+  const [tt, k, r, s, a] = e, R = D.reasons;
+  switch (k) {
+    case K.GATE_START: return a > 1 ? `gate restarted (start ${a}); resumes at shot ${s}` : 'gate started';
+    case K.GATE_DOWN: return 'gate process gone: nothing can fire';
+    case K.SELFTEST: return (a ? 'laser refused ' : 'LASER DID NOT REFUSE ') + (r === 2 ? `shot ${s} a second time` : 'a 6 ms old aim') + ' (self-test)';
+    case K.START: return 'eye still: firing begins';
+    case K.HOLD: return `HOLD at shot ${s}: ${R[r]}`;
+    case K.REASON: return `  still held: ${R[r]}`;
+    case K.RESUME: return `firing again at shot ${s}; ${a} were waiting`;
+    case K.DONE: return `all ${s} shots fired`;
+    case K.REF_FRAME: return `refused ${n > 1 ? n + ' fake eye positions' : 'a fake eye position'} from pid ${a}`;
+    case K.REF_FIRE: return `refused "fire now" from pid ${a}`;
+    case K.DISCONNECT: return a ? 'kernel: tracker connection closed' : "kernel: a sender's connection closed";
+    case K.CRASH: return `gate crashes on purpose after shot ${s} (injected fault)`;
+  }
+  return '';
+}
+
+function render() {
+  const j = upto(ET, t);
+  // the eye, where the tracker last saw it
+  const k = upto(FT, t) - 1, x = k >= 0 ? FX[k] : 0, y = k >= 0 ? FY[k] : 0;
+  $('eyeg').setAttribute('transform', `translate(${x} ${y})`);
+  $('lid').setAttribute('opacity', k >= 0 && !FV[k] ? 1 : 0);
+  // shots: spots fire in order, so the fired ones are a prefix
+  while (shown < N && D.fire[shown] >= 0 && D.fire[shown] <= t) dots[shown++].setAttribute('class', 'dot fired');
+  while (shown > 0 && !(D.fire[shown-1] >= 0 && D.fire[shown-1] <= t)) dots[--shown].setAttribute('class', 'dot');
+  const f = shown > 0 && t - D.fire[shown-1] < 6 ? shown - 1 : -1;
+  if (f !== flashI) { if (flashI >= 0 && flashI < shown) dots[flashI].setAttribute('class', 'dot fired');
+    if (f >= 0) dots[f].setAttribute('class', 'dot fired flash'); flashI = f; }
+  const ring = $('ring');
+  if (shown < N) { ring.setAttribute('cx', D.plan[2*shown]); ring.setAttribute('cy', D.plan[2*shown+1]); ring.style.display = ''; }
+  else ring.style.display = 'none';
+  // state: the newest state event up to now
+  let st = 'READY', why = 'waiting for a still eye', starts = 0, refFire = 0, refFrame = 0, down = false;
+  for (let i = 0; i < j; i++) {
+    const [tt, kk, r, s, a] = EV[i];
+    if (kk === K.GATE_START) { starts = a; down = false; st = a > 1 ? 'HOLD' : 'READY'; why = a > 1 ? 'gate restarted: waiting for a still eye' : 'waiting for a still eye'; }
+    else if (kk === K.GATE_DOWN) { down = true; st = 'DOWN'; why = 'gate crashed: nothing can fire'; }
+    else if (kk === K.START || kk === K.RESUME) { st = 'FIRING'; why = 'eye still · position fresh · lands on its spot'; }
+    else if (kk === K.HOLD || kk === K.REASON) { st = 'HOLD'; why = D.reasons[r]; }
+    else if (kk === K.DONE) { st = 'DONE'; why = onTarget !== null ? `${onTarget} of ${N} shots on target` : `all ${N} shots fired`; }
+    else if (kk === K.REF_FIRE) refFire++;
+    else if (kk === K.REF_FRAME) refFrame++;
+  }
+  $('state').textContent = st; $('state').className = st; $('why').textContent = why;
+  $('down').setAttribute('opacity', down ? .55 : 0);
+  // counts at this moment
+  let held = 0, stale = 0;
+  for (let i = 0; i < shown; i++) { if (D.held[i] >= 0 && D.held[i] <= t) held++; if (D.age_us[i] >= D.frame_ms * 1000) stale++; }
+  $('cFired').textContent = shown; $('cHeld').textContent = held; $('cStale').textContent = stale;
+  $('cRef').textContent = `${refFire} · ${refFrame}`; $('cStarts').textContent = starts || '-';
+  // the newest events, with fake-position refusals folded together
+  const lines = [];
+  for (let i = j - 1; i >= 0 && lines.length < 6; i--) {
+    let n = 1; while (EV[i][1] === K.REF_FRAME && i > 0 && EV[i-1][1] === K.REF_FRAME) { i--; n++; }
+    lines.push((EV[i][0] < 0 ? 'start' : sec(EV[i][0])).padStart(8) + '  ' + text(EV[i], n));
+  }
+  $('log').textContent = lines.reverse().join('\n');
+  $('head').style.left = `calc(${xOf(t)} - 2px)`;
+  $('clock').textContent = `Replay of the recorded run, ${SLOW}× slower · t = ${sec(t)}`;
+  $('play').textContent = playing ? 'Pause' : 'Replay';
+}
+</script>
+</body>
+</html>
